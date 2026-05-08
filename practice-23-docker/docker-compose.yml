@@ -1,0 +1,51 @@
+services:
+  backend1:
+    build: ./backend
+    container_name: backend-1
+    environment:
+      - PORT=3000
+      - SERVER_ID=1
+    networks:
+      - app-network
+    restart: unless-stopped
+
+  backend2:
+    build: ./backend
+    container_name: backend-2
+    environment:
+      - PORT=3000
+      - SERVER_ID=2
+    networks:
+      - app-network
+    restart: unless-stopped
+
+  backend3:
+    build: ./backend
+    container_name: backend-3
+    environment:
+      - PORT=3000
+      - SERVER_ID=3
+    networks:
+      - app-network
+    restart: unless-stopped
+
+  nginx:
+    image: nginx:alpine
+    container_name: nginx-balancer
+    ports:
+      - "80:80"
+    volumes:
+      - type: bind
+        source: ./nginx-conf/nginx.conf
+        target: /etc/nginx/nginx.conf
+    depends_on:
+      - backend1
+      - backend2
+      - backend3
+    networks:
+      - app-network
+    restart: unless-stopped
+
+networks:
+  app-network:
+    driver: bridge
